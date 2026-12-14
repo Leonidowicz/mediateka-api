@@ -5,6 +5,7 @@ REST API for personal media lists. Setup, scripts and curl examples are in `READ
 ## Docs
 
 - `PRD.md`: product scope, business rules and open questions. Read it before you add or change API behaviour, or write tests or docs that state a business rule. If the task depends on an open question listed there, ask the user: the current code behaviour is not a decision.
+- `ROADMAP.md`: read it when you choose or start the next task.
 
 ## Checks
 
