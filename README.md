@@ -43,6 +43,14 @@ Stack: Node.js 24, Express 5, Prisma 7 with SQLite, Zod 4.
 
 The demo user has 44 media items.
 
+## API documentation
+
+After `npm run dev`, open `http://localhost:3000/docs`. The page describes every endpoint and sends requests to the server. The description itself is at `http://localhost:3000/docs/openapi.yaml`.
+
+To sign in on the page, open `POST /auth/login`, select **Try it out** and then **Execute**: the example body holds the demo user. The next requests from the page are sent as the demo user.
+
+Requests from the page change the data in `dev.db`. To get the demo data back, run `npm run db:reset`.
+
 ## Try it with curl
 
 The API uses a session cookie. Log in and save the cookie to `cookies.txt`:
