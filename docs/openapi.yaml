@@ -151,8 +151,9 @@ paths:
       summary: List media items
       operationId: listMedia
       description: |
-        Returns the signed-in user's items page by page, newest first (by
-        creation time), optionally filtered by status.
+        Returns the signed-in user's items page by page, optionally filtered
+        by status. Items are newest first (by creation time) unless `sort`
+        asks for rating order.
       security:
         - cookieAuth: []
       parameters:
@@ -161,6 +162,31 @@ paths:
           description: Return only items with this status.
           schema:
             $ref: "#/components/schemas/MediaStatus"
+        - name: sort
+          in: query
+          description: |
+            Rating order instead of newest first: `rating_desc` for the
+            highest rating first, `rating_asc` for the lowest rating first.
+            The values are case-sensitive: any other value, `RATING_DESC` or
+            an empty value among them, gets a 400.
+
+            - Items with a rating come first, by rating in the chosen
+              direction. Items without a rating come after them, in both
+              directions.
+            - Items with the same rating, and the items without a rating, are
+              in alphabetical order by title, in both directions.
+            - Alphabetical order ignores letter case when it compares titles.
+              Digits come before Latin letters, and Latin letters before
+              Cyrillic letters. Ukrainian letters follow the Ukrainian
+              alphabet (ґ after г, є after е, і and ї after и). Numbers
+              compare as numbers (`9` before `10`). A leading article is an
+              ordinary word (`The Witcher` sorts under T). Every other
+              character follows the standard collation order for Ukrainian.
+            - Items with the same rating and the same title, letter case
+              aside, are newest first.
+          schema:
+            type: string
+            enum: [rating_desc, rating_asc]
         - name: page
           in: query
           description: The page number, from 1.
@@ -184,7 +210,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/MediaPage"
         "400":
-          $ref: "#/components/responses/ValidationError"
+          description: |
+            A query value is invalid: an unknown `status`, an empty or unknown
+            `sort`, or a `page` or `perPage` that is not an integer in range.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationErrorResponse"
         "401":
           $ref: "#/components/responses/Unauthorized"
     post:

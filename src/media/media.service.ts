@@ -4,9 +4,11 @@ import { prisma } from "../db/prisma.ts";
 import { applyCompletionRule } from "./completion-rule.ts";
 import type {
   CreateMediaInput,
+  MediaSortValue,
   MediaStatusValue,
   UpdateMediaInput,
 } from "./media.schema.ts";
+import { compareTitles } from "./title-order.ts";
 
 const MEDIA_NOT_FOUND = "Media item not found";
 
@@ -27,6 +29,7 @@ export type MediaItem = Prisma.MediaItemGetPayload<{
 
 type ListParams = {
   status?: MediaStatusValue;
+  sort?: MediaSortValue;
   page: number;
   perPage: number;
 };
@@ -39,11 +42,43 @@ type MediaPage = {
   totalPages: number;
 };
 
+// Rating order: rated items by rating in the chosen direction, then items
+// without a rating; ties by title, then newest first.
+function compareByRating(sort: MediaSortValue) {
+  const direction = sort === "rating_desc" ? -1 : 1;
+  return (a: MediaItem, b: MediaItem): number => {
+    if (a.rating !== b.rating) {
+      if (a.rating === null) return 1;
+      if (b.rating === null) return -1;
+      return (a.rating - b.rating) * direction;
+    }
+    return (
+      compareTitles(a.title, b.title) ||
+      b.createdAt.getTime() - a.createdAt.getTime() ||
+      b.id - a.id
+    );
+  };
+}
+
 export async function list(
   userId: number,
-  { status, page, perPage }: ListParams,
+  { status, sort, page, perPage }: ListParams,
 ): Promise<MediaPage> {
   const where = { userId, status };
+  if (sort !== undefined) {
+    // SQLite cannot order titles by the Ukrainian collation, so rating order
+    // sorts the user's matching items here.
+    const all = await prisma.mediaItem.findMany({ where, select: mediaSelect });
+    all.sort(compareByRating(sort));
+    const start = (page - 1) * perPage;
+    return {
+      items: all.slice(start, start + perPage),
+      page,
+      perPage,
+      totalItems: all.length,
+      totalPages: Math.ceil(all.length / perPage),
+    };
+  }
   const [items, totalItems] = await Promise.all([
     prisma.mediaItem.findMany({
       where,

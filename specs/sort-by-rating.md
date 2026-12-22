@@ -44,6 +44,7 @@ Done when:
 - Titles `Part 9` and `Part 10` with the same rating: `Part 9` comes first.
 - `The Witcher` and `Tomb Raider` with the same rating: both sort under T, and `The Witcher` comes first.
 - A title starts with a quote, a space or a letter such as `ё`: it takes its place by the standard Ukrainian collation order.
+- A title has a stress mark (`За́мок`), a soft hyphen or a zero-width space: these characters do not change its place, and Latin letters still come before Cyrillic letters.
 - A person sends `sort=` with no value, or a value such as `rating` or `RATING_DESC`: the API answers 400 and lists the accepted values.
 - The list is empty, or the status filter matches nothing: the response is the same empty page as now.
 - A person asks for a page past the last one in rating order: the response is the same as now for such a page.
