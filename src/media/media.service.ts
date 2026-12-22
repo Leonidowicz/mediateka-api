@@ -6,6 +6,7 @@ import type {
   CreateMediaInput,
   MediaSortValue,
   MediaStatusValue,
+  MediaTypeValue,
   UpdateMediaInput,
 } from "./media.schema.ts";
 import { compareTitles } from "./title-order.ts";
@@ -28,6 +29,7 @@ export type MediaItem = Prisma.MediaItemGetPayload<{
 }>;
 
 type ListParams = {
+  type?: MediaTypeValue;
   status?: MediaStatusValue;
   sort?: MediaSortValue;
   page: number;
@@ -62,9 +64,9 @@ function compareByRating(sort: MediaSortValue) {
 
 export async function list(
   userId: number,
-  { status, sort, page, perPage }: ListParams,
+  { type, status, sort, page, perPage }: ListParams,
 ): Promise<MediaPage> {
-  const where = { userId, status };
+  const where = { userId, type, status };
   if (sort !== undefined) {
     // SQLite cannot order titles by the Ukrainian collation, so rating order
     // sorts the user's matching items here.

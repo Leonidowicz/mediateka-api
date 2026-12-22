@@ -152,11 +152,20 @@ paths:
       operationId: listMedia
       description: |
         Returns the signed-in user's items page by page, optionally filtered
-        by status. Items are newest first (by creation time) unless `sort`
-        asks for rating order.
+        by type and status. Items are newest first (by creation time) unless
+        `sort` asks for rating order. `sort`, `page` and `perPage` apply to
+        the filtered items, and `totalItems` and `totalPages` count only them.
       security:
         - cookieAuth: []
       parameters:
+        - name: type
+          in: query
+          description: |
+            Return only items of this type. One request selects one type.
+            The values are case-sensitive. With `status`, the list holds the
+            items that have both the chosen type and the chosen status.
+          schema:
+            $ref: "#/components/schemas/MediaType"
         - name: status
           in: query
           description: Return only items with this status.
@@ -211,8 +220,9 @@ paths:
                 $ref: "#/components/schemas/MediaPage"
         "400":
           description: |
-            A query value is invalid: an unknown `status`, an empty or unknown
-            `sort`, or a `page` or `perPage` that is not an integer in range.
+            A query value is invalid: an unknown, empty or repeated `type`, an
+            unknown `status`, an empty or unknown `sort`, or a `page` or
+            `perPage` that is not an integer in range.
           content:
             application/json:
               schema:
