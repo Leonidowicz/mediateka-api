@@ -10,7 +10,7 @@ Each user is one person who keeps their own list. The product is a REST API with
 
 - Register, log in, log out and see the current user.
 - Add an item with a title, a type and, optionally, a status and a rating.
-- View the list page by page, newest first, and filter it by status.
+- View the list page by page, newest first or sorted by rating, and filter it by type and status.
 - View, change and delete one item.
 
 ## Business rules
@@ -27,12 +27,12 @@ The owner knows of no other rules or functions.
 
 The code works this way. The owner has not confirmed these rules one by one.
 
-- An item has one type: book, movie, series or game. All types follow the same rules.
-- An item has one status: planned, in progress or completed. A new item is planned unless the user sets another status. Any status can change to any other.
-- A rating is optional for a completed item.
-- Only completed items have a completion date.
-- All list functions require login. Another user's item looks the same as an item that does not exist.
-- One email address can have only one account. Letter case in the address does not matter.
+- An item has one type: book, movie, series or game (`prisma/schema.prisma:11-16`, `prisma/schema.prisma:45`, `src/media/media.schema.ts:4`, `src/media/media.schema.ts:15`). All types follow the same rules (`src/media/completion-rule.ts:10-19`).
+- An item has one status: planned, in progress or completed (`prisma/schema.prisma:18-22`, `prisma/schema.prisma:46`, `src/media/media.schema.ts:5`). A new item is planned unless the user sets another status (`src/media/media.schema.ts:16`). Any status can change to any other (`src/media/media.schema.ts:24`, `src/media/completion-rule.ts:20-43`).
+- A rating is optional for a completed item (`src/media/media.schema.ts:17`, `src/media/completion-rule.ts:43`).
+- Only completed items have a completion date (`src/media/completion-rule.ts:32`, `src/media/completion-rule.ts:43`).
+- All list functions require login (`src/media/media.router.ts:14`, `src/middleware/authenticate.ts:40-44`). Another user's item looks the same as an item that does not exist (`src/media/media.service.ts:104-110`, `src/media/media.service.ts:137`, `src/media/media.service.ts:157-162`).
+- One email address can have only one account (`prisma/schema.prisma:26`, `src/auth/auth.service.ts:48-53`). Letter case in the address does not matter (`src/auth/auth.schema.ts:3`, `src/auth/auth.schema.ts:6`, `src/auth/auth.schema.ts:11`).
 
 ## Open questions
 
